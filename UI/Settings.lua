@@ -12,9 +12,15 @@ local fields = {
         description = "2-2000 samples. Reducing capacity keeps the newest samples." },
     { key = "networkCapacity", label = "Network history capacity",
         description = "2-2000 samples. Reducing capacity keeps the newest samples." },
+    { key = "inactiveOpacity", label = "Inactive window opacity (%)", top = 382, collection = false,
+        description = "10-100%. Applies when dimming is enabled and you click outside the window." },
 }
 
 function SettingsPage:RefreshField(key)
+    if key == "dimInactive" and self.dimCheckbox then
+        self.dimCheckbox:SetChecked(addon.Config:Get(key))
+        return
+    end
     local input = self.inputs and self.inputs[key]
     if input and not input:HasFocus() then
         input:SetText(tostring(addon.Config:Get(key)))
@@ -26,6 +32,7 @@ function SettingsPage:Refresh()
         self.inputs[field.key]:SetText(tostring(addon.Config:Get(field.key)))
     end
     self.minimapCheckbox:SetChecked(not addon.Config:GetMinimapState().hide)
+    self.dimCheckbox:SetChecked(addon.Config:Get("dimInactive"))
     self.errorLabel:SetText("")
 end
 
@@ -43,7 +50,9 @@ end
 
 function SettingsPage:ResetCollection()
     for _, field in ipairs(fields) do
-        addon:SetSetting(field.key, addon.Config:GetDefault(field.key))
+        if field.collection ~= false then
+            addon:SetSetting(field.key, addon.Config:GetDefault(field.key))
+        end
     end
     self:Refresh()
 end
@@ -63,14 +72,14 @@ function SettingsPage:Initialize()
     description:SetText("Press Enter or leave a field to apply changes. Escape cancels an edit.")
 
     local errorLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    errorLabel:SetPoint("TOPLEFT", 16, -444)
-    errorLabel:SetPoint("TOPRIGHT", -16, -444)
+    errorLabel:SetPoint("TOPLEFT", 16, -488)
+    errorLabel:SetPoint("TOPRIGHT", -16, -488)
     errorLabel:SetJustifyH("LEFT")
     errorLabel:SetTextColor(1, 0.3, 0.3)
     self.errorLabel = errorLabel
 
     for index, field in ipairs(fields) do
-        local top = 100 + (index - 1) * 68
+        local top = field.top or (92 + (index - 1) * 54)
         local label = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         label:SetPoint("TOPLEFT", 16, -top)
         label:SetText(field.label)
@@ -100,7 +109,7 @@ function SettingsPage:Initialize()
 
     local minimapCheckbox = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
     minimapCheckbox:SetSize(24, 24)
-    minimapCheckbox:SetPoint("TOPLEFT", 12, -350)
+    minimapCheckbox:SetPoint("TOPLEFT", 12, -306)
     minimapCheckbox:SetScript("OnClick", function()
         addon.Minimap:SetVisible(minimapCheckbox:GetChecked())
     end)
@@ -110,9 +119,21 @@ function SettingsPage:Initialize()
     minimapLabel:SetPoint("LEFT", minimapCheckbox, "RIGHT", 6, 0)
     minimapLabel:SetText("Show minimap button")
 
+    local dimCheckbox = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+    dimCheckbox:SetSize(24, 24)
+    dimCheckbox:SetPoint("TOPLEFT", 12, -338)
+    dimCheckbox:SetScript("OnClick", function()
+        addon:SetSetting("dimInactive", dimCheckbox:GetChecked())
+    end)
+    self.dimCheckbox = dimCheckbox
+
+    local dimLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    dimLabel:SetPoint("LEFT", dimCheckbox, "RIGHT", 6, 0)
+    dimLabel:SetText("Dim inactive window")
+
     local openButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     openButton:SetSize(220, 24)
-    openButton:SetPoint("TOPLEFT", 16, -400)
+    openButton:SetPoint("TOPLEFT", 16, -444)
     openButton:SetText("Open monitoring window")
     openButton:SetScript("OnClick", function()
         if not addon.Window.frame or not addon.Window.frame:IsShown() then

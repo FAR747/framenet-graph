@@ -28,12 +28,21 @@ local rules = {
     networkInterval = { default = 30, minimum = 30 },
     fpsCapacity = { default = 200, minimum = 2, maximum = 2000, integer = true },
     networkCapacity = { default = 200, minimum = 2, maximum = 2000, integer = true },
+    dimInactive = { default = false, boolean = true },
+    inactiveOpacity = { default = 40, minimum = 10, maximum = 100, integer = true },
 }
 
 local function Validate(name, value)
     local rule = rules[name]
     if not rule then
         return false, "Unknown setting: " .. tostring(name)
+    end
+
+    if rule.boolean then
+        if type(value) ~= "boolean" then
+            return false, name .. " must be true or false."
+        end
+        return true
     end
 
     -- NaN is the only number that is not equal to itself.

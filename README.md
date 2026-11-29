@@ -14,6 +14,7 @@ By **uFARme**. Built for **WoW Retail** and **WoW Forever**.
 - Current values and Min/Avg/Max for FPS, Home, and World.
 - Independent sampling intervals and configurable history capacities.
 - A movable, resizable window with saved size and position.
+- Optional inactive-window dimming: click outside to dim it, click inside to restore its normal opacity.
 - Blizzard Settings integration and a draggable minimap button.
 - In-memory history with fixed-capacity ring buffers; settings persist between sessions.
 - Embedded libraries, with no separate addon dependencies to install.
@@ -66,7 +67,7 @@ samples to draw a line, so allow at least 30 seconds at the default interval.
 | `/fng` | Open or hide the monitoring window |
 | `/fng status` | Print collection state, history counts, latest values, and sample ages |
 | `/fng settings` | Open Blizzard Settings > AddOns > FrameNet Graph |
-| `/fng set <setting> <value>` | Change a collection setting immediately |
+| `/fng set <setting> <value>` | Change a collection or dimming setting immediately |
 
 Drag the title bar to move the window and the bottom-right grip to resize it.
 Close it with the close button, Escape, or `/fng`. Its size and position are saved;
@@ -84,9 +85,18 @@ You can reopen settings with `/fng settings` even when the button is hidden.
 | `networkInterval` | 30 seconds | Numbers >= 30 seconds |
 | `fpsCapacity` | 200 samples | Integers from 2 to 2000 |
 | `networkCapacity` | 200 samples | Integers from 2 to 2000 |
+| `dimInactive` | `false` (off) | `true` or `false` |
+| `inactiveOpacity` | 40% | Integers from 10 to 100 |
 
 In Settings, press **Enter** or leave a numeric field to apply it. **Escape** cancels an
 edit. Invalid values leave the active setting unchanged. Decimal sampling intervals are supported.
+
+Enable **Dim inactive window** to reduce the whole window's opacity after a click outside
+it. Clicking any part of the window, including its graphs and controls, restores normal
+opacity. Hovering alone does not activate it, and the dimmed window still accepts clicks.
+**Inactive window opacity (%)** controls how visible it remains. Opening the window
+starts it at normal opacity. Disabling the mode restores normal opacity immediately.
+Both preferences are saved; collection and the existing background color are unchanged.
 
 For example:
 
@@ -98,7 +108,7 @@ For example:
 
 Changing an interval restarts only the corresponding timer. Changing a capacity retains
 the newest samples that fit. **Reset collection settings** restores the four defaults
-above while preserving the window's geometry and minimap preferences. Reducing a buffer
+for collection while preserving window geometry, minimap preferences, and dimming settings. Reducing a buffer
 during reset discards excess older samples.
 
 ## Reading the graphs

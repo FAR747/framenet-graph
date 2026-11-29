@@ -124,12 +124,43 @@ function Window:Create()
     frame:SetScript("OnSizeChanged", function(_, width, height) self:Layout(width, height) end)
     self:Layout(frame:GetWidth(), frame:GetHeight())
     frame:SetScript("OnShow", function()
+        self.inactive = false
+        self:UpdateDimming()
         self:RestoreGeometry()
         self:Refresh()
     end)
-    frame:SetScript("OnHide", function() self:FinishInteraction() end)
+    frame:SetScript("OnHide", function()
+        frame:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+        self.inactive = false
+        frame:SetAlpha(1)
+        self:FinishInteraction()
+    end)
     frame:RegisterEvent("PLAYER_LOGOUT")
-    frame:SetScript("OnEvent", function() self:FinishInteraction() end)
+    frame:SetScript("OnEvent", function(_, event)
+        if event == "GLOBAL_MOUSE_DOWN" then
+            -- Mouse foci include child controls and distinguish overlapping external windows.
+            self.inactive = not DoesAncestryIncludeAny(frame, GetMouseFoci())
+            self:UpdateDimming()
+        elseif event == "PLAYER_LOGOUT" then
+            self:FinishInteraction()
+        end
+    end)
+end
+
+function Window:UpdateDimming()
+    if not self.frame then
+        return
+    end
+
+    if addon.Config:Get("dimInactive") and self.frame:IsShown() then
+        self.frame:RegisterEvent("GLOBAL_MOUSE_DOWN")
+        local alpha = self.inactive and addon.Config:Get("inactiveOpacity") / 100 or 1
+        self.frame:SetAlpha(alpha)
+    else
+        self.frame:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+        self.inactive = false
+        self.frame:SetAlpha(1)
+    end
 end
 
 function Window:RestoreGeometry()

@@ -26,6 +26,8 @@ function addon:SetSetting(name, value)
         self.Window:RefreshFPS()
     elseif name == "networkCapacity" or name == "networkInterval" then
         self.Window:RefreshNetwork()
+    elseif name == "dimInactive" or name == "inactiveOpacity" then
+        self.Window:UpdateDimming()
     end
 
     self.Settings:RefreshField(name)
@@ -80,9 +82,16 @@ local function HandleCommand(message)
 
     local name, value = command:match("^set%s+(%S+)%s+(%S+)$")
     if name then
-        local valid, errorMessage = addon:SetSetting(name, tonumber(value))
+        if value == "true" then
+            value = true
+        elseif value == "false" then
+            value = false
+        else
+            value = tonumber(value)
+        end
+        local valid, errorMessage = addon:SetSetting(name, value)
         if valid then
-            print("FrameNet Graph: " .. name .. " = " .. addon.Config:Get(name))
+            print("FrameNet Graph: " .. name .. " = " .. tostring(addon.Config:Get(name)))
         else
             print("FrameNet Graph: " .. errorMessage)
         end
@@ -90,7 +99,7 @@ local function HandleCommand(message)
     end
 
     print("FrameNet Graph: /fng (toggle window) | /fng status | /fng settings | /fng set <setting> <value>")
-    print("Settings: fpsInterval, networkInterval, fpsCapacity, networkCapacity")
+    print("Settings: fpsInterval, networkInterval, fpsCapacity, networkCapacity, dimInactive, inactiveOpacity")
 end
 
 local function Initialize()
